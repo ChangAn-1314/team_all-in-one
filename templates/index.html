@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 账号批量注册</title>
+<link rel="stylesheet" href="/static/mac_style.css?v=4">
+<style>
+.tab-nav{display:flex;gap:8px;margin-bottom:16px;border-bottom:1px solid rgba(255,255,255,.1)}
+.tab-btn{padding:10px 20px;background:none;border:none;color:rgba(255,255,255,.6);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s}
+.tab-btn:hover{color:rgba(255,255,255,.8)}
+.tab-btn.active{color:#fff;border-bottom-color:#007aff}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.cf-pool-item{display:flex;gap:8px;margin-bottom:6px}
+.chatgpt-row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.chatgpt-row .form-row{margin-bottom:0}
+.chatgpt-row .inp{height:36px}
+.chatgpt-row .btn{height:36px;display:inline-flex;align-items:center}
+.chatgpt-mail-inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mail-provider-fields{width:100%;min-height:1px}
+.cf-pool-item .btn{white-space:nowrap}
+.model-select-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.model-tag-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.model-tag{display:inline-flex;gap:6px;align-items:center;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.08);font-size:12px}
+.model-tag button{background:none;border:none;color:#ff7b7b;cursor:pointer;padding:0 2px}
+.auth-gate{position:fixed;inset:0;background:rgba(10,10,12,.96);display:none;align-items:center;justify-content:center;z-index:9999}
+.auth-card{width:min(420px,90vw);background:#14161a;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:20px}
+.auth-card h2{margin:0 0 8px;font-size:20px}
+.auth-locked .page,.auth-locked .header,.auth-locked .bg{display:none}
+.auth-locked #authGate{display:flex}
+</style>
+</head>
+<body class="auth-locked">
+<div class="bg"></div>
+<header class="header">
+  <div class="header-brand"><h1>AI 账号批量注册</h1></div>
+  <div class="status-pill" id="statusPill"><div class="dot"></div><span id="statusTxt">系统就绪</span></div>
+</header>
+
+<div id="authGate" class="auth-gate">
+  <div class="auth-card">
+    <h2>需要鉴权</h2>
+    <p class="muted" style="margin:6px 0 12px">请输入 API 鉴权 Token 后继续</p>
+    <div class="form-row"><label>Token</label><input id="authTokenInput" class="inp" type="password" placeholder="请输入 token"></div>
+    <div id="authGateError" class="muted" style="font-size:12px;color:#ff7b7b;display:none"></div>
+    <button type="button" class="btn btn-blue" style="width:100%;margin-top:10px" onclick="submitAuthToken()">进入</button>
+  </div>
+</div>
+
+<div class="page">
+  <aside class="sidebar">
+    <div class="card">
+      <div class="card-head"><span class="title">邮箱设置</span></div>
+      <div class="card-body">
+        <div class="form-row"><label>Mail Provider</label><select id="cfgMailProvider" class="inp" onchange="toggleMailProviderFields()"><option value="duckmail">DuckMail</option><option value="mailtm">MailTM</option><option value="gptmail">GPTMail</option><option value="npcmail">NPCmail</option><option value="mailcow">Mailcow</option><option value="cloudflare">Cloudflare</option></select></div>
+        <div class="mail-provider-fields" data-provider="duckmail" style="display:none">
+          <div class="form-row"><label>DuckMail API Base</label><input id="cfgDuckmailBase" class="inp"></div>
+          <div class="form-row"><label>DuckMail Bearer</label><input id="cfgDuckmailBearer" class="inp" type="password"></div>
+        </div>
+        <div class="mail-provider-fields" data-provider="mailtm" style="display:none">
+          <div class="form-row"><label>MailTM API Base</label><input id="cfgMailtmBase" class="inp"></div>
+        </div>
+        <div class="mail-provider-fields" data-provider="gptmail" style="display:none">
+          <div class="form-row"><label>GPTMail Base URL</label><input id="cfgGptmailBase" class="inp"></div>
+          <div class="form-row"><label>GPTMail API Key</label><input id="cfgGptmailKey" class="inp" type="password"></div>
+        </div>
+        <div class="mail-provider-fields" data-provider="npcmail" style="display:none">
+          <div class="form-row"><label>NPCmail API Key</label><input id="cfgNpcmailKey" class="inp" type="password"></div>
+          <div class="form-row">
+            <label>NPCmail 域名</label>
+            <select id="cfgNpcmailDomain" class="inp">
+              <option value="">自动分配</option>
+              <option value="ghukr.cn">ghukr.cn</option>
+              <option value="880333.xyz">880333.xyz</option>
+              <option value="880070.xyz">880070.xyz</option>
+              <option value="git-hub.email">git-hub.email</option>
+              <option value="humming.dpdns.org">humming.dpdns.org</option>
+              <option value="hccc.edu.kg">hccc.edu.kg</option>
+              <option value="xphdfs.me">xphdfs.me</option>
+              <option value="kiroxubei.tech">kiroxubei.tech</option>
+              <option value="zhurunqi.love">zhurunqi.love</option>
+              <option value="geminikey.app">geminikey.app</option>
+              <option value="geminikey.email">geminikey.email</option>
+            </select>
+          </div>
+        </div>
+        <div class="mail-provider-fields" data-provider="mailcow" style="display:none">
+          <div class="form-row"><label>Mailcow API URL</label><input id="cfgMailcowApiUrl" class="inp"></div>
+          <div class="form-row"><label>Mailcow API Key</label><input id="cfgMailcowApiKey" class="inp" type="password"></div>
+          <div class="form-row"><label>Mailcow Domain</label><input id="cfgMailcowDomain" class="inp"></div>
+          <div class="form-row"><label>Mailcow IMAP Host</label><input id="cfgMailcowImapHost" class="inp"></div>
+          <div class="form-row"><label>Mailcow IMAP Port</label><input id="cfgMailcowImapPort" class="inp" type="number"></div>
+        </div>
+        <div class="mail-provider-fields" data-provider="cloudflare" style="display:none">
+          <div class="form-row"><label>Worker URL</label><input id="cfgCloudflareWorker" class="inp"></div>
+          <div class="form-row"><label>Cloudflare Domain</label><input id="cfgCloudflareDomain" class="inp"></div>
+          <div class="form-row"><label>启用 + 后缀</label><select id="cfgCloudflareUsePlus" class="inp"><option value="true">启用</option><option value="false">禁用</option></select></div>
+          <div class="form-row"><label>+ 后缀长度</label><input id="cfgCloudflarePlusLen" class="inp" type="number" min="2" value="6"></div>
+          <div class="form-row">
+            <label>邮箱池（轮询）</label>
+            <div id="cfPoolList"></div>
+            <button type="button" class="btn btn-ghost" style="width:100%" onclick="addCloudflarePoolItem()">添加邮箱</button>
+            <div class="muted" style="font-size:12px;margin-top:6px">示例：gpta+@gptamail.keyss.top(cloudflare)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-scope="team">
+      <div class="card-head"><span class="title">Team 管理 <span id="teamCnt">0 个</span></span></div>
+      <div class="card-body">
+        <div id="teamList"></div>
+        <button type="button" class="btn btn-ghost" style="width:100%" onclick="addTeam()">添加 Team</button>
+      </div>
+    </div>
+
+    <div class="card" data-scope="team">
+      <div class="card-head"><span class="title">Team 母号注册</span></div>
+      <div class="card-body">
+        <div class="form-row"><label>订阅 API Key</label><input id="cfgSubApiKey" class="inp" type="password"></div>
+        <div class="form-row"><label>订阅计划</label><select id="subPlan" class="inp"><option value="team">Team</option><option value="plus">Plus</option></select></div>
+        <div id="balanceDisplay" style="font-size:.78rem;color:var(--green);margin-bottom:8px"></div>
+        <button type="button" class="btn btn-ghost" style="width:100%;margin-bottom:10px" onclick="checkBalance()">查询余额</button>
+
+        <div class="form-row"><label>默认街道</label><input id="defStreet" class="inp"></div>
+        <div style="display:flex;gap:10px">
+          <div class="form-row" style="flex:1"><label>城市</label><input id="defCity" class="inp"></div>
+          <div class="form-row" style="flex:1"><label>州 / 省</label><input id="defState" class="inp"></div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <div class="form-row" style="flex:1"><label>邮编</label><input id="defZip" class="inp"></div>
+          <div class="form-row" style="flex:1"><label>国家</label><input id="defCountry" class="inp"></div>
+        </div>
+
+        <div style="margin-top:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><label>卡列表</label><span id="cardCntInfo">0/0 张可用</span></div>
+          <div id="cardList"></div>
+        <button type="button" id="cardCollapseBtn" class="btn btn-ghost" style="width:100%;display:none;margin-top:6px" onclick="toggleCardListCollapse()"></button>
+        <button type="button" class="btn btn-ghost" style="width:100%;margin-top:6px" onclick="addCard()">添加卡</button>
+        </div>
+
+        <button type="button" class="btn btn-blue" style="width:100%;margin-top:10px" onclick="registerMaster()">注册 Team 母号</button>
+      </div>
+    </div>
+
+    <div class="card" data-scope-panel="chatgpt" style="display:none">
+      <div class="card-head"><span class="title">CPA 推送</span></div>
+      <div class="card-body">
+        <div class="toggle-wrap"><span class="label">启用 CPA 推送</span><label class="toggle"><input type="checkbox" id="cfgCpaEnable" checked><div class="track"></div></label></div>
+        <div class="form-row"><label>CPA API URL</label><input id="cfgCpaUrl" class="inp"></div>
+        <div class="form-row"><label>CPA API Token</label><input id="cfgCpaToken" class="inp" type="password"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="title">其他配置</span></div>
+      <div class="card-body">
+        <div class="form-row"><label>代理</label><input id="cfgProxy" class="inp"></div>
+        <div class="form-row">
+          <label>API 鉴权 Tokens</label>
+          <input id="cfgAuthTokens" class="inp" placeholder="token1,token2">
+          <div class="muted" style="font-size:12px">留空默认放行；支持 Authorization: Bearer 或 ?auth_token=</div>
+        </div>
+        <div class="form-row"><label>OAuth Issuer</label><input id="cfgOauthIssuer" class="inp"></div>
+        <div class="form-row"><label>OAuth Client ID</label><input id="cfgOauthClient" class="inp"></div>
+        <div class="toggle-wrap"><span class="label">启用 OAuth</span><label class="toggle"><input type="checkbox" id="cfgOauthEnable" checked><div class="track"></div></label></div>
+        <div class="toggle-wrap"><span class="label">OAuth 必须成功</span><label class="toggle"><input type="checkbox" id="cfgOauthRequired"><div class="track"></div></label></div>
+        <div class="form-row"><label>SUB2API URL</label><input id="cfgSub2Url" class="inp"></div>
+        <div class="form-row"><label>SUB2API Token</label><input id="cfgSub2Token" class="inp" type="password"></div>
+        <div class="toggle-wrap"><span class="label">启用 Sub2API 推送</span><label class="toggle"><input type="checkbox" id="cfgSub2Enable" checked><div class="track"></div></label></div>
+        <div class="form-row"><label>OAuth Redirect URI</label><input id="cfgOauthRedirect" class="inp"></div>
+        <div class="form-row"><label>AK 文件</label><input id="cfgAkFile" class="inp"></div>
+        <div class="form-row"><label>RK 文件</label><input id="cfgRkFile" class="inp"></div>
+        <div class="form-row"><label>Token JSON 目录</label><input id="cfgTokenDir" class="inp"></div>
+        <div class="form-row"><label>Sub2API API Base</label><input id="cfgSub2ApiBase" class="inp"></div>
+        <div class="form-row"><label>Sub2API Admin Key</label><input id="cfgSub2AdminKey" class="inp" type="password"></div>
+        <div class="form-row"><label>Sub2API Bearer</label><input id="cfgSub2Bearer" class="inp" type="password"></div>
+        <div class="form-row"><label>Sub2API Group IDs</label><input id="cfgSub2Groups" class="inp"></div>
+        <div style="display:flex;gap:10px">
+          <div class="form-row" style="flex:1"><label>Sub2API 并发</label><input id="cfgSub2Concurrency" class="inp" type="number" min="1"></div>
+          <div class="form-row" style="flex:1"><label>Sub2API 优先级</label><input id="cfgSub2Priority" class="inp" type="number" min="1"></div>
+        </div>
+        <div class="form-row">
+          <label>Sub2API 模型白名单 (OpenAI)</label>
+          <div class="model-select-row">
+            <select id="cfgSub2ModelWhitelistOpenaiSelect" class="inp"></select>
+            <button type="button" class="btn btn-ghost" onclick="addSub2Model('openai')">添加</button>
+            <button type="button" class="btn btn-ghost-danger" onclick="clearSub2Models('openai')">清空</button>
+          </div>
+          <input id="cfgSub2ModelWhitelistOpenai" class="inp" type="hidden">
+          <div id="cfgSub2ModelWhitelistOpenaiList" class="model-tag-list"></div>
+          <div class="muted" style="font-size:12px">适用于 Team / ChatGPT 单号上传到 sub2api，留空则使用默认 GPT 系列模型</div>
+        </div>
+        <div class="form-row">
+          <label>Sub2API 模型白名单 (Kiro/Claude)</label>
+          <div class="model-select-row">
+            <select id="cfgSub2ModelWhitelistKiroSelect" class="inp"></select>
+            <button type="button" class="btn btn-ghost" onclick="addSub2Model('kiro')">添加</button>
+            <button type="button" class="btn btn-ghost-danger" onclick="clearSub2Models('kiro')">清空</button>
+          </div>
+          <input id="cfgSub2ModelWhitelistKiro" class="inp" type="hidden">
+          <div id="cfgSub2ModelWhitelistKiroList" class="model-tag-list"></div>
+          <div class="muted" style="font-size:12px">适用于 Kiro 上传到 sub2api，留空则使用默认 Claude 系列模型</div>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-blue" style="width:100%" onclick="saveConfig()">保存所有配置</button>
+  </aside>
+
+  <main class="main">
+    <div class="card" style="padding:18px 20px">
+      <div class="tab-nav">
+        <button type="button" class="tab-btn active" onclick="switchTab('team', event)">ChatGPT Team</button>
+        <button type="button" class="tab-btn" onclick="switchTab('chatgpt', event)">ChatGPT 单号</button>
+        <button type="button" class="tab-btn" onclick="switchTab('kiro', event)">Kiro (AWS Builder ID)</button>
+      </div>
+
+      <div id="tab-team" class="tab-content active">
+        <div class="chatgpt-row">
+          <div class="form-row" style="width:170px"><label>注册数量</label><input id="regCount" class="inp" type="number" value="1" min="1"></div>
+          <div class="form-row" style="width:170px"><label>并发线程</label><input id="regWorkers" class="inp" type="number" value="1" min="1"></div>
+          <div class="form-row" style="flex:1;min-width:320px">
+            <label>邮箱轮询池</label>
+            <div class="chatgpt-mail-inline">
+              <div id="teamPoolRows" class="chatgpt-mail-inline"></div>
+              <button type="button" class="btn btn-ghost" style="padding:5px 14px;font-size:1rem;line-height:1" onclick="addTeamPoolRow()">+</button>
+            </div>
+          </div>
+          <div class="chatgpt-mail-inline">
+            <button type="button" class="btn btn-green" id="btnStart" onclick="startTask()">开始注册</button>
+            <button type="button" class="btn btn-red" id="btnStop" style="display:none" onclick="stopTask()">停止任务</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-chatgpt" class="tab-content">
+        <div class="chatgpt-row">
+          <div class="form-row" style="width:170px">
+            <label>注册数量</label>
+            <input id="regCountChatgpt" class="inp" type="number" value="1" min="1">
+          </div>
+          <div class="form-row" style="width:170px">
+            <label>并发线程</label>
+            <input id="regWorkersChatgpt" class="inp" type="number" value="1" min="1">
+          </div>
+          <div class="form-row" style="flex:1;min-width:320px">
+            <label>邮箱轮询池</label>
+            <div class="chatgpt-mail-inline">
+              <div id="chatgptPoolRows" class="chatgpt-mail-inline"></div>
+              <button type="button" class="btn btn-ghost" style="padding:5px 14px;font-size:1rem;line-height:1" onclick="addChatgptPoolRow()">+</button>
+            </div>
+          </div>
+          <div class="chatgpt-mail-inline">
+            <button type="button" class="btn btn-green" id="btnStartChatgpt" onclick="startTaskChatgpt()">开始注册</button>
+            <button type="button" class="btn btn-red" id="btnStopChatgpt" style="display:none" onclick="stopTask()">停止任务</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-kiro" class="tab-content">
+        <div class="chatgpt-row">
+          <div class="form-row" style="width:170px"><label>注册数量</label><input id="regCountKiro" class="inp" type="number" value="1" min="1"></div>
+          <div class="form-row" style="width:170px"><label>并发线程</label><input id="regWorkersKiro" class="inp" type="number" value="1" min="1"></div>
+          <div class="form-row" style="flex:1;min-width:320px">
+            <label>邮箱轮询池</label>
+            <div class="chatgpt-mail-inline">
+              <div id="kiroPoolRows" class="chatgpt-mail-inline"></div>
+              <button type="button" class="btn btn-ghost" style="padding:5px 14px;font-size:1rem;line-height:1" onclick="addKiroPoolRow()">+</button>
+            </div>
+          </div>
+          <div class="form-row" style="width:200px">
+            <label>Kiro 注册模式</label>
+            <select id="kiroRegisterMode" class="inp">
+              <option value="api_fallback_browser">API → 失败回退浏览器</option>
+              <option value="api">仅 API（无浏览器）</option>
+              <option value="browser">仅浏览器（跳过 API）</option>
+            </select>
+          </div>
+          <div class="form-row" style="width:260px">
+            <label>阶段说明</label>
+            <div class="muted" style="font-size:12px">API: /api/start → /api/send-otp → /api/create-identity；Browser: profile.aws.amazon.com 表单流程</div>
+          </div>
+          <div class="form-row" style="width:120px">
+            <label>无头模式</label>
+            <div style="height:36px;display:flex;align-items:center"><input id="headlessKiro" type="checkbox" checked></div>
+          </div>
+          <div class="chatgpt-mail-inline">
+            <button type="button" class="btn btn-green" id="btnStartKiro" onclick="startTaskKiro()">开始注册</button>
+            <button type="button" class="btn btn-red" id="btnStopKiro" style="display:none" onclick="stopTask()">停止任务</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-scope-panel="team">
+      <div class="card-head"><span class="title">实时日志 - Team</span><button type="button" class="icon-btn" onclick="clearLog('team')">清空</button></div>
+      <div class="terminal" id="logAreaTeam"><div class="log">System initialized. Waiting for task...</div></div>
+    </div>
+
+    <div class="card" data-scope-panel="chatgpt" style="display:none">
+      <div class="card-head"><span class="title">实时日志 - ChatGPT</span><button type="button" class="icon-btn" onclick="clearLog('chatgpt')">清空</button></div>
+      <div class="terminal" id="logAreaChatgpt"><div class="log">System initialized. Waiting for task...</div></div>
+    </div>
+
+    <div class="card" data-scope-panel="kiro" style="display:none">
+      <div class="card-head"><span class="title">实时日志 - Kiro</span><button type="button" class="icon-btn" onclick="clearLog('kiro')">清空</button></div>
+      <div class="terminal" id="logAreaKiro"><div class="log">System initialized. Waiting for task...</div></div>
+    </div>
+
+    <div class="card" data-scope-panel="team">
+      <div class="card-head"><span class="title">已注册账号库 - Team</span><button type="button" class="icon-btn" onclick="loadAccounts('team')">刷新</button></div>
+      <div class="toolbar">
+        <button type="button" class="btn btn-ghost" onclick="exportOAuth('all','team')">导出全部</button>
+        <button type="button" class="btn btn-ghost" onclick="exportOAuth('selected','team')">导出选中</button>
+        <div class="toolbar-spacer"></div>
+        <button type="button" class="btn btn-ghost-danger" onclick="deleteAccounts('selected','team')">删除选中</button>
+        <button type="button" class="btn btn-red" onclick="deleteAccounts('all','team')">清空全部</button>
+      </div>
+      <div class="tbl-wrap" style="margin-top:12px">
+        <table>
+          <thead><tr><th style="width:36px"><input type="checkbox" class="chk" id="selAllTeam" onchange="toggleAll('team')"></th><th>#</th><th>邮箱</th><th>密码</th><th>OAuth</th></tr></thead>
+          <tbody id="accBodyTeam"><tr><td colspan="5" class="empty">正在加载...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" data-scope-panel="chatgpt" style="display:none">
+      <div class="card-head"><span class="title">已注册账号库 - ChatGPT</span><button type="button" class="icon-btn" onclick="loadAccounts('chatgpt')">刷新</button></div>
+      <div class="toolbar">
+        <button type="button" class="btn btn-ghost" onclick="exportOAuth('all','chatgpt')">导出全部</button>
+        <button type="button" class="btn btn-ghost" onclick="exportOAuth('selected','chatgpt')">导出选中</button>
+        <div class="toolbar-spacer"></div>
+        <button type="button" class="btn btn-ghost-danger" onclick="deleteAccounts('selected','chatgpt')">删除选中</button>
+        <button type="button" class="btn btn-red" onclick="deleteAccounts('all','chatgpt')">清空全部</button>
+      </div>
+      <div class="tbl-wrap" style="margin-top:12px">
+        <table>
+          <thead><tr><th style="width:36px"><input type="checkbox" class="chk" id="selAllChatgpt" onchange="toggleAll('chatgpt')"></th><th>#</th><th>邮箱</th><th>密码</th><th>OAuth</th></tr></thead>
+          <tbody id="accBodyChatgpt"><tr><td colspan="5" class="empty">正在加载...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" data-scope-panel="kiro" style="display:none">
+      <div class="card-head"><span class="title">已注册账号库 - Kiro</span><button type="button" class="icon-btn" onclick="loadAccounts('kiro')">刷新</button></div>
+      <div class="toolbar">
+        <button type="button" class="btn btn-ghost" onclick="exportOAuth('all','kiro')">导出全部</button>
+        <button type="button" class="btn btn-ghost" onclick="exportOAuth('selected','kiro')">导出选中</button>
+        <div class="toolbar-spacer"></div>
+        <button type="button" class="btn btn-ghost-danger" onclick="deleteAccounts('selected','kiro')">删除选中</button>
+        <button type="button" class="btn btn-red" onclick="deleteAccounts('all','kiro')">清空全部</button>
+      </div>
+      <div class="tbl-wrap" style="margin-top:12px">
+        <table>
+          <thead><tr><th style="width:36px"><input type="checkbox" class="chk" id="selAllKiro" onchange="toggleAll('kiro')"></th><th>#</th><th>邮箱</th><th>密码</th><th>OAuth</th></tr></thead>
+          <tbody id="accBodyKiro"><tr><td colspan="5" class="empty">正在加载...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+let sseSource = null;
+let accs = {};
+let cardListCollapsed = false;
+const CARD_AUTO_COLLAPSE_THRESHOLD = 6;
+let currentTab = 'team';
+
+const byId = id => document.getElementById(id);
+const g = id => byId(id).value;
+const v = (id, val) => { byId(id).value = val; };
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const escHTML = s => { const el = document.createElement('span'); el.textContent = s; return el.innerHTML; };
+const DEFAULT_CF_POOL = [
+  'gpta+@gptamail.keyss.top',
+  'gptb+@gptbmail.keyss.top',
+  'gptc+@gptcmail.keyss.top',
+  'gptd+@gptdmail.keyss.top',
+  'gpte+@gptemail.keyss.top',
+];
+
+const urlParams = new URLSearchParams(window.location.search);
+let apiAuthToken = (urlParams.get('auth_token') || urlParams.get('token') || '').trim();
+try {
+  if (apiAuthToken) sessionStorage.setItem('api_auth_token', apiAuthToken);
+} catch {}
+if (!apiAuthToken) {
+  try { apiAuthToken = sessionStorage.getItem('api_auth_token') || ''; } catch {}
+}
+
+function showAuthGate(errorMsg = '') {
+  document.body.classList.add('auth-locked');
+  const errEl = byId('authGateError');
+  if (errEl) {
+    errEl.textContent = errorMsg || '';
+    errEl.style.display = errorMsg ? '' : 'none';
+  }
+  const input = byId('authTokenInput');
+  if (input) input.focus();
+}
+
+function hideAuthGate() {
+  document.body.classList.remove('auth-locked');
+}
+
+function submitAuthToken() {
+  const input = byId('authTokenInput');
+  const value = input ? input.value.trim() : '';
+  if (!value) return showAuthGate('请输入有效的 Token');
+  apiAuthToken = value;
+  try { sessionStorage.setItem('api_auth_token', apiAuthToken); } catch {}
+  hideAuthGate();
+  loadConfig();
+  loadAccounts('team');
+  loadAccounts('chatgpt');
+  loadAccounts('kiro');
+  apiFetch('/api/status').then(r => r.json()).then(data => {
+    if (data.running) { setRunning(true); startSSE(); }
+  }).catch(() => {
+    showAuthGate('Token 无效或服务不可用');
+  });
+}
+
+function buildApiUrl(path) {
+  if (!apiAuthToken) return path;
+  const join = path.includes('?') ? '&' : '?';
+  return `${path}${join}auth_token=${encodeURIComponent(apiAuthToken)}`;
+}
+
+async function apiFetch(path, options = {}) {
+  let url = buildApiUrl(path);
+  let headers = new Headers(options.headers || {});
+  if (apiAuthToken) headers.set('Authorization', `Bearer ${apiAuthToken}`);
+  let res = await fetch(url, { ...options, headers });
+  if (res.status === 401) {
+    showAuthGate('Token 无效或未授权');
+  }
+  return res;
+}
+
+let sub2apiModelOptions = { openai: [], kiro: [] };
+let selectedSub2Models = { openai: [], kiro: [] };
+
+function normalizePoolEntry(value = '') {
+  return String(value).split('(')[0].trim();
+}
+
+function formatCloudflareLabel(value = '') {
+  const normalized = normalizePoolEntry(value);
+  return normalized ? `${normalized}(cloudfare)` : '';
+}
+
+function switchTab(tab, evt) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.classList.remove('active');
+  });
+  document.querySelectorAll('.tab-content').forEach(content => {
+    content.classList.remove('active');
+  });
+  if (evt && evt.target) evt.target.classList.add('active');
+  byId(`tab-${tab}`).classList.add('active');
+  document.querySelectorAll('[data-scope="team"]').forEach(card => {
+    card.style.display = tab === 'team' ? '' : 'none';
+  });
+  document.querySelectorAll('[data-scope-panel]').forEach(card => {
+    card.style.display = card.dataset.scopePanel === tab ? '' : 'none';
+  });
+}
+
+
+function toast(msg, type = 'ok') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span class="toast-ico">${type === 'ok' ? '✓' : '✕'}</span><span>${msg}</span>`;
+  byId('toasts').appendChild(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 280); }, 3000);
+}
+
+function toggleMailProviderFields() {
+  const provider = g('cfgMailProvider') || 'duckmail';
+  document.querySelectorAll('.mail-provider-fields').forEach(el => {
+    el.style.display = el.dataset.provider === provider ? '' : 'none';
+  });
+}
+
+function renderCloudflarePool(items = []) {
+  const wrap = byId('cfPoolList');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  if (!items.length) {
+    items = DEFAULT_CF_POOL.slice();
+  }
+  items.forEach(item => {
+    addCloudflarePoolItem(item);
+  });
+}
+
+function addCloudflarePoolItem(val = '') {
+  const wrap = byId('cfPoolList');
+  if (!wrap) return;
+  const row = document.createElement('div');
+  row.className = 'cf-pool-item';
+  row.innerHTML = `
+    <input class="inp cf-pool-input" value="${esc(normalizePoolEntry(val))}" placeholder="gpta+@gptamail.keyss.top">
+    <button type="button" class="btn btn-ghost-danger" onclick="this.parentNode.remove()">-</button>
+  `;
+  wrap.appendChild(row);
+}
+
+async function loadConfig() {
+  try {
+    const cfg = await apiFetch('/api/config').then(r => r.json());
+    byId('cfgMailProvider').value = cfg.mail_provider || 'duckmail';
+    v('cfgDuckmailBase', cfg.duckmail_api_base || 'https://api.duckmail.sbs');
+    v('cfgDuckmailBearer', cfg.duckmail_bearer || '');
+    v('cfgMailtmBase', cfg.mailtm_api_base || 'https://api.mail.tm');
+    v('cfgGptmailBase', cfg.gptmail_base || 'https://mail.chatgpt.org.uk');
+    v('cfgGptmailKey', cfg.gptmail_api_key || '');
+    v('cfgNpcmailKey', cfg.npcmail_api_key || cfg.cmail_api_key || '');
+    v('cfgNpcmailDomain', cfg.npcmail_domain || cfg.cmail_domain || '');
+    v('cfgMailcowApiUrl', cfg.mailcow_api_url || '');
+    v('cfgMailcowApiKey', cfg.mailcow_api_key || '');
+    v('cfgMailcowDomain', cfg.mailcow_domain || '');
+    v('cfgMailcowImapHost', cfg.mailcow_imap_host || '');
+    v('cfgMailcowImapPort', cfg.mailcow_imap_port || 993);
+    v('cfgCloudflareWorker', cfg.cloudflare_worker_url || '');
+    v('cfgCloudflareDomain', cfg.cloudflare_domain || '');
+    byId('cfgCloudflareUsePlus').value = (cfg.cloudflare_use_plus === false) ? 'false' : 'true';
+    v('cfgCloudflarePlusLen', cfg.cloudflare_plus_length || 6);
+    window._cfgCloudflareAddressPool = (cfg.cloudflare_address_pool && cfg.cloudflare_address_pool.length)
+      ? cfg.cloudflare_address_pool
+      : DEFAULT_CF_POOL.slice();
+    renderCloudflarePool(cfg.cloudflare_address_pool || []);
+    initChatgptPoolRows();
+    initTeamPoolRows();
+    initKiroPoolRows();
+    if (cfg.kiro_register_mode) byId('kiroRegisterMode').value = cfg.kiro_register_mode;
+    v('cfgProxy', cfg.proxy || '');
+    const authTokens = Array.isArray(cfg.auth_tokens)
+      ? cfg.auth_tokens
+      : String(cfg.auth_tokens || '').split(',').map(s => s.trim()).filter(Boolean);
+    v('cfgAuthTokens', authTokens.join(','));
+    byId('cfgOauthEnable').checked = cfg.enable_oauth !== false;
+    byId('cfgOauthRequired').checked = cfg.oauth_required === true;
+    byId('cfgCpaEnable').checked = cfg.enable_cpa !== false;
+    v('cfgOauthIssuer', cfg.oauth_issuer || 'https://auth.openai.com');
+    v('cfgOauthClient', cfg.oauth_client_id || 'app_EMoamEEZ73f0CkXaXp7hrann');
+    v('cfgOauthRedirect', cfg.oauth_redirect_uri || 'http://localhost:1455/auth/callback');
+    v('cfgAkFile', cfg.ak_file || 'ak.txt');
+    v('cfgRkFile', cfg.rk_file || 'rk.txt');
+    v('cfgTokenDir', cfg.token_json_dir || 'codex_tokens');
+    v('cfgSub2Url', cfg.SUB2API_URL || '');
+    v('cfgSub2Token', cfg.SUB2API_TOKEN || '');
+    byId('cfgSub2Enable').checked = cfg.enable_sub2api !== false;
+    v('cfgCpaUrl', cfg.upload_api_url || '');
+    v('cfgCpaToken', cfg.upload_api_token || '');
+    v('cfgSub2ApiBase', cfg.sub2api_api_base || '');
+    v('cfgSub2AdminKey', cfg.sub2api_admin_api_key || '');
+    v('cfgSub2Bearer', cfg.sub2api_bearer_token || '');
+    v('cfgSub2Groups', (cfg.sub2api_group_ids || []).join(','));
+    v('cfgSub2Concurrency', cfg.sub2api_account_concurrency || 1);
+    v('cfgSub2Priority', cfg.sub2api_account_priority || 1);
+    selectedSub2Models.openai = (cfg.sub2api_model_whitelist_openai || []).slice();
+    selectedSub2Models.kiro = (cfg.sub2api_model_whitelist_kiro || []).slice();
+    v('cfgSubApiKey', cfg.sub_api_key || '');
+    if (cfg.sub_plan) byId('subPlan').value = cfg.sub_plan;
+    v('defStreet', cfg.default_address?.street || '');
+    v('defCity', cfg.default_address?.city || '');
+    v('defState', cfg.default_address?.state || '');
+    v('defZip', cfg.default_address?.zip || '');
+    v('defCountry', cfg.default_address?.country || '');
+    byId('cardList').innerHTML = '';
+    byId('cardCollapseBtn').dataset.touched = '';
+    cardListCollapsed = false;
+    (cfg.cards || []).forEach(addCard);
+    byId('teamList').innerHTML = '';
+    (cfg.teams || []).forEach(addTeam);
+    refreshTeamCnt();
+    refreshCardCnt();
+    toggleMailProviderFields();
+    document.querySelectorAll('[data-scope="team"]').forEach(card => {
+      card.style.display = currentTab === 'team' ? '' : 'none';
+    });
+    document.querySelectorAll('[data-scope-panel]').forEach(card => {
+      card.style.display = card.dataset.scopePanel === currentTab ? '' : 'none';
+    });
+    await loadSub2apiModels();
+    syncSub2ModelInputs();
+    loadLogHistory();
+  } catch {
+    toast('加载配置失败', 'err');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  toggleMailProviderFields();
+});
+
+async function loadSub2apiModels() {
+  try {
+    const data = await apiFetch('/api/sub2api-models').then(r => r.json());
+    sub2apiModelOptions.openai = Array.isArray(data.openai) ? data.openai : [];
+    sub2apiModelOptions.kiro = Array.isArray(data.kiro) ? data.kiro : [];
+  } catch {
+    sub2apiModelOptions.openai = [];
+    sub2apiModelOptions.kiro = [];
+  }
+  renderSub2ModelSelects();
+}
+
+function renderSub2ModelSelects() {
+  const openaiSelect = byId('cfgSub2ModelWhitelistOpenaiSelect');
+  const kiroSelect = byId('cfgSub2ModelWhitelistKiroSelect');
+  if (openaiSelect) {
+    openaiSelect.innerHTML = '';
+    sub2apiModelOptions.openai.forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = m;
+      opt.textContent = m;
+      openaiSelect.appendChild(opt);
+    });
+  }
+  if (kiroSelect) {
+    kiroSelect.innerHTML = '';
+    sub2apiModelOptions.kiro.forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = m;
+      opt.textContent = m;
+      kiroSelect.appendChild(opt);
+    });
+  }
+  renderSub2ModelTags('openai');
+  renderSub2ModelTags('kiro');
+}
+
+function renderSub2ModelTags(scope) {
+  const listEl = byId(scope === 'openai'
+    ? 'cfgSub2ModelWhitelistOpenaiList'
+    : 'cfgSub2ModelWhitelistKiroList');
+  if (!listEl) return;
+  listEl.innerHTML = '';
+  selectedSub2Models[scope].forEach(model => {
+    const tag = document.createElement('span');
+    tag.className = 'model-tag';
+    tag.innerHTML = `${escHTML(model)} <button type="button" onclick="removeSub2Model('${scope}', '${esc(model)}')">×</button>`;
+    listEl.appendChild(tag);
+  });
+}
+
+function addSub2Model(scope) {
+  const selectEl = byId(scope === 'openai'
+    ? 'cfgSub2ModelWhitelistOpenaiSelect'
+    : 'cfgSub2ModelWhitelistKiroSelect');
+  if (!selectEl || !selectEl.value) return;
+  const model = selectEl.value;
+  if (!selectedSub2Models[scope].includes(model)) {
+    selectedSub2Models[scope].push(model);
+  }
+  syncSub2ModelInputs();
+}
+
+function removeSub2Model(scope, model) {
+  selectedSub2Models[scope] = selectedSub2Models[scope].filter(m => m !== model);
+  syncSub2ModelInputs();
+}
+
+function clearSub2Models(scope) {
+  selectedSub2Models[scope] = [];
+  syncSub2ModelInputs();
+}
+
+function syncSub2ModelInputs() {
+  const openaiInput = byId('cfgSub2ModelWhitelistOpenai');
+  const kiroInput = byId('cfgSub2ModelWhitelistKiro');
+  if (openaiInput) openaiInput.value = selectedSub2Models.openai.join(',');
+  if (kiroInput) kiroInput.value = selectedSub2Models.kiro.join(',');
+  renderSub2ModelTags('openai');
+  renderSub2ModelTags('kiro');
+}
+
+function collectConfig() {
+  const teams = [...document.querySelectorAll('.team-card')].map(card => ({
+    name: card.querySelector('.t-name').value,
+    account_id: card.querySelector('.t-accid').value,
+    auth_token: card.querySelector('.t-auth').value,
+    session_token: card.querySelector('.t-sess').value,
+    max_invites: parseInt(card.querySelector('.t-max').value, 10) || 4,
+  }));
+  const cards = [...document.querySelectorAll('.sub-card-item')].map(card => {
+    const useCustom = card.querySelector('.c-custom-addr').checked;
+    const item = {
+      number: card.querySelector('.c-number').value,
+      expiry: card.querySelector('.c-expiry').value,
+      cvv: card.querySelector('.c-cvv').value,
+      used: card.querySelector('.c-used').value === '1',
+    };
+    if (useCustom) {
+      item.address = {
+        street: card.querySelector('.c-street').value,
+        city: card.querySelector('.c-city').value,
+        state: card.querySelector('.c-state').value,
+        zip: card.querySelector('.c-zip').value,
+        country: card.querySelector('.c-country').value,
+      };
+    }
+    return item;
+  });
+  return {
+    mail_provider: g('cfgMailProvider'),
+    duckmail_api_base: g('cfgDuckmailBase'),
+    duckmail_bearer: g('cfgDuckmailBearer'),
+    mailtm_api_base: g('cfgMailtmBase'),
+    gptmail_base: g('cfgGptmailBase'),
+    gptmail_api_key: g('cfgGptmailKey'),
+    npcmail_api_key: g('cfgNpcmailKey'),
+    npcmail_domain: g('cfgNpcmailDomain'),
+    mailcow_api_url: g('cfgMailcowApiUrl'),
+    mailcow_api_key: g('cfgMailcowApiKey'),
+    mailcow_domain: g('cfgMailcowDomain'),
+    mailcow_imap_host: g('cfgMailcowImapHost'),
+    mailcow_imap_port: parseInt(g('cfgMailcowImapPort'), 10) || 993,
+    cloudflare_worker_url: g('cfgCloudflareWorker'),
+    cloudflare_domain: g('cfgCloudflareDomain'),
+    cloudflare_address_pool: [...document.querySelectorAll('.cf-pool-input')].map(el => normalizePoolEntry(el.value)).filter(Boolean).length
+      ? [...document.querySelectorAll('.cf-pool-input')].map(el => normalizePoolEntry(el.value)).filter(Boolean)
+      : DEFAULT_CF_POOL.slice(),
+    cloudflare_use_plus: g('cfgCloudflareUsePlus') !== 'false',
+    cloudflare_plus_length: parseInt(g('cfgCloudflarePlusLen'), 10) || 6,
+    kiro_register_mode: g('kiroRegisterMode'),
+    proxy: g('cfgProxy'),
+    auth_tokens: g('cfgAuthTokens'),
+    enable_oauth: byId('cfgOauthEnable').checked,
+    oauth_required: byId('cfgOauthRequired').checked,
+    enable_cpa: byId('cfgCpaEnable').checked,
+    oauth_issuer: g('cfgOauthIssuer'),
+    oauth_client_id: g('cfgOauthClient'),
+    oauth_redirect_uri: g('cfgOauthRedirect'),
+    ak_file: g('cfgAkFile'),
+    rk_file: g('cfgRkFile'),
+    token_json_dir: g('cfgTokenDir'),
+    upload_api_url: g('cfgCpaUrl'),
+    upload_api_token: g('cfgCpaToken'),
+    sub2api_api_base: g('cfgSub2ApiBase'),
+    sub2api_admin_api_key: g('cfgSub2AdminKey'),
+    sub2api_bearer_token: g('cfgSub2Bearer'),
+    sub2api_group_ids: g('cfgSub2Groups').split(',').map(s => s.trim()).filter(Boolean),
+    sub2api_account_concurrency: parseInt(g('cfgSub2Concurrency'), 10) || 1,
+    sub2api_account_priority: parseInt(g('cfgSub2Priority'), 10) || 1,
+    sub2api_model_whitelist_openai: (g('cfgSub2ModelWhitelistOpenai') || '').split(',').map(s => s.trim()).filter(Boolean),
+    sub2api_model_whitelist_kiro: (g('cfgSub2ModelWhitelistKiro') || '').split(',').map(s => s.trim()).filter(Boolean),
+    SUB2API_URL: g('cfgSub2Url'),
+    SUB2API_TOKEN: g('cfgSub2Token'),
+    enable_sub2api: byId('cfgSub2Enable').checked,
+    sub_api_key: g('cfgSubApiKey'),
+    sub_plan: g('subPlan'),
+    default_address: { street: g('defStreet'), city: g('defCity'), state: g('defState'), zip: g('defZip'), country: g('defCountry') },
+    cards,
+    teams,
+  };
+}
+
+async function saveConfig() {
+  const res = await apiFetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(collectConfig()) });
+  const data = await res.json();
+  toast(data.ok ? '配置已保存' : '保存失败', data.ok ? 'ok' : 'err');
+}
+
+function addTeam(data = {}) {
+  const idx = Date.now() + Math.random();
+  const el = document.createElement('div');
+  el.className = 'team-card';
+  el.id = `tc_${idx}`;
+  el.innerHTML = `
+    <div class="team-card-top"><span class="team-lbl">TEAM #${document.querySelectorAll('.team-card').length + 1}</span><button class="icon-btn danger" onclick="document.getElementById('tc_${idx}').remove();refreshTeamCnt()">删除</button></div>
+    <div class="form-row"><label>Team 名称</label><input class="inp t-name" value="${esc(data.name || '')}"></div>
+    <div class="form-row"><label>Workspace ID</label><input class="inp t-accid" value="${esc(data.account_id || '')}"></div>
+    <div class="form-row"><label>Auth Token</label><textarea class="inp t-auth" rows="3">${esc(data.auth_token || '')}</textarea></div>
+    <div class="form-row"><label>Session Token</label><textarea class="inp t-sess" rows="3">${esc(data.session_token || '')}</textarea></div>
+    <div class="form-row"><label>最大邀请数</label><input class="inp t-max" type="number" min="1" value="${data.max_invites || 4}"></div>`;
+  byId('teamList').appendChild(el);
+  refreshTeamCnt();
+}
+
+function refreshTeamCnt() {
+  byId('teamCnt').textContent = `${document.querySelectorAll('.team-card').length} 个`;
+}
+
+async function loadAccounts(scope = 'team') {
+  const res = await apiFetch(`/api/accounts/${scope}`);
+  accs[scope] = await res.json();
+  const body = byId(`accBody${capitalize(scope)}`);
+  if (!body) return;
+  if (!accs[scope].length) {
+    body.innerHTML = '<tr><td colspan="5" class="empty">暂无注册账号</td></tr>';
+    return;
+  }
+  body.innerHTML = accs[scope].map((a, i) => `<tr><td><input type="checkbox" class="chk acc-chk acc-${scope}" data-idx="${a.index}" data-scope="${scope}"></td><td>${i + 1}</td><td>${escHTML(a.email)}</td><td>••••••••</td><td>${escHTML(a.oauth_status || '-')}</td></tr>`).join('');
+}
+
+function toggleAll(scope = 'team') {
+  const checked = byId(`selAll${capitalize(scope)}`).checked;
+  document.querySelectorAll(`.acc-${scope}`).forEach(cb => { cb.checked = checked; });
+}
+
+function selectedIdxs(scope = 'team') {
+  return [...document.querySelectorAll(`.acc-${scope}:checked`)].map(cb => Number(cb.dataset.idx));
+}
+
+async function deleteAccounts(mode, scope = 'team') {
+  if (mode === 'all' && !confirm('确认清空全部账号记录？')) return;
+  const indices = mode === 'selected' ? selectedIdxs(scope) : [];
+  if (mode === 'selected' && !indices.length) return toast('请先勾选账号', 'err');
+  const data = await apiFetch('/api/accounts', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode, indices }) }).then(r => r.json());
+  toast(`已删除 ${data.deleted} 个账号`);
+  byId(`selAll${capitalize(scope)}`).checked = false;
+  loadAccounts(scope);
+}
+
+async function exportOAuth(mode, scope) {
+  const indices = mode === 'selected' ? selectedIdxs(scope) : [];
+  if (mode === 'selected' && !indices.length) return toast('请先勾选账号', 'err');
+  const res = await apiFetch('/api/export', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode, type: 'all', indices }) });
+  if (!res.ok) return toast('导出失败', 'err');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(await res.blob());
+  a.download = `codex_export_${scope}_${Date.now()}.zip`;
+  a.click();
+}
+
+function setRunning(running) {
+  byId('statusPill').className = running ? 'status-pill running' : 'status-pill';
+  byId('statusTxt').textContent = running ? '注册进行中' : '系统就绪';
+  byId('btnStart').style.display = running ? 'none' : '';
+  byId('btnStop').style.display = running ? '' : 'none';
+  byId('btnStartChatgpt').style.display = running ? 'none' : '';
+  byId('btnStopChatgpt').style.display = running ? '' : 'none';
+  byId('btnStartKiro').style.display = running ? 'none' : '';
+  byId('btnStopKiro').style.display = running ? '' : 'none';
+  if (!running) { loadAccounts('team'); loadAccounts('chatgpt'); loadAccounts('kiro'); loadConfig(); }
+}
+
+async function startTask() {
+  await saveConfig();
+  const rows = [...document.querySelectorAll('#teamPoolRows .team-pool-select')];
+  const cfProviders = new Set((window._cfgCloudflareAddressPool || []).map(normalizePoolEntry));
+  const nonCfProviders = new Set(['duckmail','mailtm','gptmail','npcmail']);
+  const allVals = rows.map(el => normalizePoolEntry(el.value)).filter(Boolean);
+  const cfVals = allVals.filter(v => cfProviders.has(v));
+  const otherVals = allVals.filter(v => nonCfProviders.has(v));
+  let provider = 'duckmail';
+  let emailPool = [];
+  if (cfVals.length > 0) {
+    provider = 'cloudflare';
+    emailPool = cfVals;
+  } else if (otherVals.length > 0) {
+    provider = otherVals[0];
+  }
+  const res = await apiFetch('/api/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ count: Number(g('regCount')) || 1, workers: Number(g('regWorkers')) || 1, email_provider: provider, email_pool: emailPool, proxy: g('cfgProxy') }) });
+  const data = await res.json();
+  if (!data.ok) return toast(data.error || '启动失败', 'err');
+  clearLog('team');
+  setRunning(true);
+  startSSE();
+}
+
+function onChatgptProviderChange() {
+  initChatgptPoolRows();
+}
+
+function initChatgptPoolRows() {
+  const wrap = byId('chatgptPoolRows');
+  if (!wrap) return;
+    const pool = (window._cfgCloudflareAddressPool && window._cfgCloudflareAddressPool.length)
+      ? window._cfgCloudflareAddressPool
+      : DEFAULT_CF_POOL;
+  if (wrap.children.length === 0 && pool.length > 0) {
+    addChatgptPoolRow(pool[0]);
+  } else if (wrap.children.length === 0) {
+    addChatgptPoolRow('');
+  }
+}
+
+function _buildMailRowOptions(selected) {
+  const pool = (window._cfgCloudflareAddressPool && window._cfgCloudflareAddressPool.length)
+    ? window._cfgCloudflareAddressPool.map(normalizePoolEntry)
+    : DEFAULT_CF_POOL.slice();
+  const nonCfProviders = [
+    { value: 'duckmail', label: 'DuckMail' },
+    { value: 'mailtm', label: 'MailTM' },
+    { value: 'gptmail', label: 'GPTMail' },
+    { value: 'npcmail', label: 'NPCMail' },
+  ];
+  let opts = nonCfProviders.map(p => {
+    const sel = p.value === selected ? ' selected' : '';
+    return `<option value="${esc(p.value)}"${sel}>${esc(p.label)}</option>`;
+  });
+  if (pool.length > 0) {
+    opts.push(`<option disabled>── Cloudflare ──</option>`);
+    pool.forEach(item => {
+      const sel = item === normalizePoolEntry(selected) ? ' selected' : '';
+      const val = normalizePoolEntry(item);
+      opts.push(`<option value="${esc(val)}"${sel}>${esc(formatCloudflareLabel(val))}</option>`);
+    });
+  }
+  return opts.join('');
+}
+
+function addChatgptPoolRow(val = '') {
+  const wrap = byId('chatgptPoolRows');
+  if (!wrap) return;
+  const defaultVal = val || (window._cfgCloudflareAddressPool || [])[0] || 'duckmail';
+  const row = document.createElement('div');
+  row.className = 'cf-pool-item';
+  row.style.cssText = 'display:flex;gap:6px;align-items:center';
+  row.innerHTML = `
+    <select class="inp cf-pool-select" style="height:36px;min-width:260px">
+      ${_buildMailRowOptions(defaultVal)}
+    </select>
+    <button type="button" class="btn btn-ghost-danger" style="padding:5px 10px;height:36px" onclick="removeChatgptPoolRow(this)">-</button>
+  `;
+  wrap.appendChild(row);
+}
+
+function removeChatgptPoolRow(btn) {
+  const wrap = byId('chatgptPoolRows');
+  if (wrap.children.length <= 1) return;
+  btn.parentNode.remove();
+}
+
+async function startTaskChatgpt() {
+  await saveConfig();
+  const rows = [...document.querySelectorAll('#chatgptPoolRows .cf-pool-select')];
+  const cfProviders = new Set((window._cfgCloudflareAddressPool || []));
+  const nonCfProviders = new Set(['duckmail','mailtm','gptmail','npcmail']);
+  const allVals = rows.map(el => el.value.trim()).filter(Boolean);
+  const cfVals = allVals.filter(v => cfProviders.has(v));
+  const otherVals = allVals.filter(v => nonCfProviders.has(v));
+  let provider = 'duckmail';
+  let emailPool = [];
+  if (cfVals.length > 0) {
+    provider = 'cloudflare';
+    emailPool = cfVals;
+  } else if (otherVals.length > 0) {
+    provider = otherVals[0];
+  }
+  const res = await apiFetch('/api/start-chatgpt', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ count: Number(g('regCountChatgpt')) || 1, workers: Number(g('regWorkersChatgpt')) || 1, email_provider: provider, email_pool: emailPool, proxy: g('cfgProxy') }) });
+  const data = await res.json();
+  if (!data.ok) return toast(data.error || '启动失败', 'err');
+  clearLog('chatgpt');
+  setRunning(true);
+  startSSE();
+}
+
+function initTeamPoolRows() {
+  const wrap = byId('teamPoolRows');
+  if (!wrap) return;
+  if (wrap.children.length === 0) {
+    addTeamPoolRow((window._cfgCloudflareAddressPool || [])[0] || 'duckmail');
+  }
+}
+
+function addTeamPoolRow(val = '') {
+  const wrap = byId('teamPoolRows');
+  if (!wrap) return;
+  const defaultVal = normalizePoolEntry(val) || (window._cfgCloudflareAddressPool || [])[0] || 'duckmail';
+  const row = document.createElement('div');
+  row.className = 'cf-pool-item';
+  row.style.cssText = 'display:flex;gap:6px;align-items:center';
+  row.innerHTML = `
+    <select class="inp team-pool-select" style="height:36px;min-width:260px">
+      ${_buildMailRowOptions(defaultVal)}
+    </select>
+    <button type="button" class="btn btn-ghost-danger" style="padding:5px 10px;height:36px" onclick="removeTeamPoolRow(this)">-</button>
+  `;
+  wrap.appendChild(row);
+}
+
+function removeTeamPoolRow(btn) {
+  const wrap = byId('teamPoolRows');
+  if (wrap.children.length <= 1) return;
+  btn.parentNode.remove();
+}
+
+function initKiroPoolRows() {
+  const wrap = byId('kiroPoolRows');
+  if (!wrap) return;
+  if (wrap.children.length === 0) {
+    addKiroPoolRow((window._cfgCloudflareAddressPool || [])[0] || 'duckmail');
+  }
+}
+
+function addKiroPoolRow(val = '') {
+  const wrap = byId('kiroPoolRows');
+  if (!wrap) return;
+  const defaultVal = normalizePoolEntry(val) || (window._cfgCloudflareAddressPool || [])[0] || 'duckmail';
+  const row = document.createElement('div');
+  row.className = 'cf-pool-item';
+  row.style.cssText = 'display:flex;gap:6px;align-items:center';
+  row.innerHTML = `
+    <select class="inp kiro-pool-select" style="height:36px;min-width:260px">
+      ${_buildMailRowOptions(defaultVal)}
+    </select>
+    <button type="button" class="btn btn-ghost-danger" style="padding:5px 10px;height:36px" onclick="removeKiroPoolRow(this)">-</button>
+  `;
+  wrap.appendChild(row);
+}
+
+function removeKiroPoolRow(btn) {
+  const wrap = byId('kiroPoolRows');
+  if (wrap.children.length <= 1) return;
+  btn.parentNode.remove();
+}
+
+async function startTaskKiro() {
+  await saveConfig();
+  const rows = [...document.querySelectorAll('#kiroPoolRows .kiro-pool-select')];
+  const cfProviders = new Set((window._cfgCloudflareAddressPool || []).map(normalizePoolEntry));
+  const nonCfProviders = new Set(['duckmail','mailtm','gptmail','npcmail']);
+  const allVals = rows.map(el => normalizePoolEntry(el.value)).filter(Boolean);
+  const cfVals = allVals.filter(v => cfProviders.has(v));
+  const otherVals = allVals.filter(v => nonCfProviders.has(v));
+  let provider = 'duckmail';
+  let emailPool = [];
+  if (cfVals.length > 0) {
+    provider = 'cloudflare';
+    emailPool = cfVals;
+  } else if (otherVals.length > 0) {
+    provider = otherVals[0];
+  }
+  const res = await apiFetch('/api/start-kiro', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ count: Number(g('regCountKiro')) || 1, workers: Number(g('regWorkersKiro')) || 1, email_provider: provider, email_pool: emailPool, headless: byId('headlessKiro').checked, proxy: g('cfgProxy'), kiro_register_mode: g('kiroRegisterMode') }) });
+  const data = await res.json();
+  if (!data.ok) return toast(data.error || '启动失败', 'err');
+  clearLog('kiro');
+  setRunning(true);
+  startSSE();
+}
+
+async function stopTask() {
+  await apiFetch('/api/stop', { method: 'POST' });
+  toast('已发送停止信号');
+}
+
+function clearLog(scope = 'team') {
+  const area = byId(`logArea${capitalize(scope)}`);
+  if (area) area.innerHTML = '';
+}
+
+function appendLog(scope, text) {
+  const line = document.createElement('div');
+  line.className = 'log';
+  line.textContent = text;
+  const area = byId(`logArea${capitalize(scope)}`);
+  if (!area) return;
+  area.appendChild(line);
+  area.scrollTop = area.scrollHeight;
+}
+
+function startSSE() {
+  if (sseSource) sseSource.close();
+  if (!apiAuthToken) {
+    showAuthGate('请输入 Token 以接收日志');
+    return;
+  }
+  sseSource = new EventSource(buildApiUrl('/api/logs'));
+  sseSource.onmessage = event => {
+    let payload = null;
+    try {
+      payload = JSON.parse(event.data);
+    } catch {
+      payload = { scope: 'team', line: event.data };
+    }
+    const scope = payload.scope || 'team';
+    const line = payload.line || '';
+    if (line === '__TASK_DONE__') {
+      setRunning(false);
+      sseSource.close();
+      sseSource = null;
+      return;
+    }
+    appendLog(scope, line);
+  };
+}
+
+async function loadLogHistory() {
+  try {
+    const scopes = ['team', 'chatgpt', 'kiro'];
+    for (const scope of scopes) {
+      const res = await apiFetch(`/api/logs/history/${scope}`);
+      const data = await res.json();
+      const area = byId(`logArea${capitalize(scope)}`);
+      if (!area) continue;
+      area.innerHTML = '';
+      if (Array.isArray(data.logs)) {
+    data.logs.forEach(line => {
+      appendLog(scope, line);
+    });
+      }
+    }
+  } catch {
+    // ignore
+  }
+}
+
+async function checkBalance() {
+  const apiKey = g('cfgSubApiKey');
+  if (!apiKey) return toast('请填写 API Key', 'err');
+  const res = await apiFetch('/api/sub-balance', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ api_key: apiKey }) });
+  const data = await res.json();
+  byId('balanceDisplay').textContent = data.ok ? JSON.stringify(data.data) : `查询失败: ${data.error || '未知错误'}`;
+}
+
+function addCard(data = {}) {
+  const idx = Date.now() + Math.random();
+  const isUsed = Boolean(data.used);
+  const hasAddr = Boolean(data.address);
+  const el = document.createElement('div');
+  el.className = 'sub-card-item';
+  el.id = `sc_${idx}`;
+  el.innerHTML = `
+    <div class="team-card-top"><span class="team-lbl">CARD ****${esc((data.number || '').slice(-4) || '????')}</span><button class="icon-btn danger" onclick="document.getElementById('sc_${idx}').remove();refreshCardCnt()">删除</button></div>
+    <input type="hidden" class="c-used" value="${isUsed ? '1' : ''}">
+    <div class="form-row"><label>卡号</label><input class="inp c-number" value="${esc(data.number || '')}" ${isUsed ? 'disabled' : ''}></div>
+    <div style="display:flex;gap:10px"><div class="form-row" style="flex:1"><label>有效期</label><input class="inp c-expiry" value="${esc(data.expiry || '')}" ${isUsed ? 'disabled' : ''}></div><div class="form-row" style="flex:1"><label>CVV</label><input class="inp c-cvv" value="${esc(data.cvv || '')}" ${isUsed ? 'disabled' : ''}></div></div>
+    <div class="toggle-wrap"><span class="label">单独设置账单地址</span><label class="toggle"><input type="checkbox" class="c-custom-addr" ${hasAddr ? 'checked' : ''} onchange="toggleCardAddr(this)"><div class="track"></div></label></div>
+    <div class="c-addr-fields" style="${hasAddr ? '' : 'display:none'}">
+      <div class="form-row"><label>街道</label><input class="inp c-street" value="${esc(data.address?.street || '')}"></div>
+      <div style="display:flex;gap:10px"><div class="form-row" style="flex:1"><label>城市</label><input class="inp c-city" value="${esc(data.address?.city || '')}"></div><div class="form-row" style="flex:1"><label>州 / 省</label><input class="inp c-state" value="${esc(data.address?.state || '')}"></div></div>
+      <div style="display:flex;gap:10px"><div class="form-row" style="flex:1"><label>邮编</label><input class="inp c-zip" value="${esc(data.address?.zip || '')}"></div><div class="form-row" style="flex:1"><label>国家</label><input class="inp c-country" value="${esc(data.address?.country || '')}"></div></div>
+    </div>`;
+  byId('cardList').appendChild(el);
+  refreshCardCnt();
+}
+
+function toggleCardAddr(cb) {
+  cb.closest('.sub-card-item').querySelector('.c-addr-fields').style.display = cb.checked ? '' : 'none';
+}
+
+function refreshCardCnt() {
+  const items = [...document.querySelectorAll('.sub-card-item')];
+  const avail = items.filter(item => item.querySelector('.c-used').value !== '1').length;
+  byId('cardCntInfo').textContent = `${avail}/${items.length} 张可用`;
+  if (items.length <= CARD_AUTO_COLLAPSE_THRESHOLD) cardListCollapsed = false;
+  else if (!byId('cardCollapseBtn').dataset.touched) cardListCollapsed = true;
+  syncCardListCollapse();
+}
+
+function syncCardListCollapse() {
+  const items = [...document.querySelectorAll('.sub-card-item')];
+  const btn = byId('cardCollapseBtn');
+  if (items.length <= CARD_AUTO_COLLAPSE_THRESHOLD) {
+    btn.style.display = 'none';
+    btn.dataset.touched = '';
+    items.forEach(item => { item.style.display = ''; });
+    return;
+  }
+  btn.style.display = '';
+  btn.textContent = cardListCollapsed ? `展开剩余 ${items.length - CARD_AUTO_COLLAPSE_THRESHOLD} 张卡` : '收起多余卡片';
+  items.forEach((item, index) => { item.style.display = cardListCollapsed && index >= CARD_AUTO_COLLAPSE_THRESHOLD ? 'none' : ''; });
+}
+
+function toggleCardListCollapse() {
+  cardListCollapsed = !cardListCollapsed;
+  byId('cardCollapseBtn').dataset.touched = '1';
+  syncCardListCollapse();
+}
+
+async function registerMaster() {
+  const apiKey = g('cfgSubApiKey');
+  if (!apiKey) return toast('请填写 API Key', 'err');
+  const cards = [...document.querySelectorAll('.sub-card-item')].filter(item => item.querySelector('.c-used').value !== '1').map(item => {
+    const custom = item.querySelector('.c-custom-addr').checked;
+    return {
+      number: item.querySelector('.c-number').value.trim(),
+      expiry: item.querySelector('.c-expiry').value.trim(),
+      cvv: item.querySelector('.c-cvv').value.trim(),
+      street: custom ? item.querySelector('.c-street').value.trim() : g('defStreet'),
+      city: custom ? item.querySelector('.c-city').value.trim() : g('defCity'),
+      state: custom ? item.querySelector('.c-state').value.trim() : g('defState'),
+      zip: custom ? item.querySelector('.c-zip').value.trim() : g('defZip'),
+      country: custom ? item.querySelector('.c-country').value.trim() : g('defCountry'),
+    };
+  }).filter(item => item.number && item.expiry && item.cvv);
+  if (!cards.length) return toast('没有可用的卡，请先添加', 'err');
+  const next = cards[0];
+  if (!next.street || !next.city || !next.country) return toast('账单地址不完整', 'err');
+  await saveConfig();
+  const card = `${next.number} ${next.expiry} ${next.cvv} ${next.street}, ${next.city}, ${next.state}, ${next.zip}, ${next.country}`;
+  const res = await apiFetch('/api/register-master', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ api_key: apiKey, card, plan: g('subPlan'), proxy: g('cfgProxy'), card_number: next.number }) });
+  const data = await res.json();
+  if (!data.ok) return toast(data.error || '启动失败', 'err');
+  clearLog();
+  setRunning(true);
+  startSSE();
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  if (!apiAuthToken) {
+    showAuthGate();
+    return;
+  }
+  hideAuthGate();
+  loadConfig();
+  loadAccounts('team');
+  loadAccounts('chatgpt');
+  loadAccounts('kiro');
+  apiFetch('/api/status').then(r => r.json()).then(data => { if (data.running) { setRunning(true); startSSE(); } });
+});
+
+function capitalize(v) {
+  if (!v) return '';
+  return v.charAt(0).toUpperCase() + v.slice(1);
+}
+</script>
+</body>
+</html>

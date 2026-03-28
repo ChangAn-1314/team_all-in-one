@@ -1,0 +1,11 @@
+flask>=3.0.0
+curl_cffi>=0.7.0
+requests>=2.31.0
+
+# Kiro 注册依赖
+selenium
+undetected-chromedriver
+webdriver-manager
+PyYAML
+cbor2
+Faker

@@ -1,0 +1,49 @@
+AWS Cookie Notice	https://aws.amazon.com/legal/cookies/
+Cookie Notice	https://aws.amazon.com/legal/cookies/
+here	https://pulse.aws/application/ZRPLWLL6?p=0
+AWS Privacy Notice	https://aws.amazon.com/privacy/
+	https://builder.aws.com/
+	https://builder.aws.com/settings
+	https://builder.aws.com/settings
+	https://builder.aws.com/
+	https://builder.aws.com/settings
+Builder Center	https://builder.aws.com/
+Home	https://builder.aws.com/
+Learn	https://builder.aws.com/learn
+Topics	https://builder.aws.com/learn/topics
+Build	https://builder.aws.com/build
+Capabilities	https://builder.aws.com/build/capabilities
+Toolbox	https://builder.aws.com/build/tools
+Workshops	https://builder.aws.com/build/workshops
+Connect	https://builder.aws.com/connect
+Events	https://builder.aws.com/connect/events
+Spaces	https://builder.aws.com/connect/spaces
+Community	https://builder.aws.com/community
+Heroes	https://builder.aws.com/community/heroes
+Community Builders	https://builder.aws.com/community/community-builders
+User Groups	https://builder.aws.com/community/user-groups
+Cloud Clubs	https://builder.aws.com/community/cloud-clubs
+Wishlist	https://builder.aws.com/wishlist
+Support articles	https://repost.aws/channels/aws-support-official
+What's new	https://aws.amazon.com/new
+Skill Builder	https://skillbuilder.aws/
+Kiro	https://kiro.dev/
+Open Source	https://aws.amazon.com/opensource
+Startups	https://startups.aws/
+Learn more	https://builder.aws.com/faq#general
+AWS Builder Center	https://builder.aws.com/
+AWS Builder Center	https://builder.aws.com/
+Claim your alias	https://builder.aws.com/
+Go to Wishlist	https://builder.aws.com/wishlist
+Start using Kiro	https://kiro.dev/
+Go to Skill Builder	https://skillbuilder.aws/
+Go to re:Post	https://repost.aws/
+AWS Builder ID and other AWS credentials	https://docs.aws.amazon.com/signin/latest/userguide/differences-aws_builder_id.html
+Manage Profile	https://builder.aws.com/profile
+About	https://builder.aws.com/start
+FAQs	https://builder.aws.com/faq
+Support	https://builder.aws.com/support
+AWS Builder Terms	https://builder.aws.com/terms
+Accessibility	https://aws.amazon.com/accessibility/
+Privacy	https://aws.amazon.com/privacy/
+Site Terms	https://aws.amazon.com/terms/

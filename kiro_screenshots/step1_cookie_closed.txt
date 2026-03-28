@@ -1,0 +1,84 @@
+Sign in
+Builder Center
+Home
+Learn
+Topics
+Build
+Capabilities
+Toolbox
+Workshops
+Connect
+Events
+Spaces
+Community
+Heroes
+Community Builders
+User Groups
+Cloud Clubs
+Wishlist
+Explore AWS
+Support articles
+What's new
+Skill Builder
+Kiro
+Open Source
+Startups
+Your browser version is unsupported.
+
+Update to a browser version supported by AWS Builder Center. Learn more
+
+AWS Builder Center
+Get started
+AWS Builder Center
+Get started
+Sign up.
+Level up.
+Join AWS Builder Center to learn something new, connect with other curious minds, and expand your network in the cloud community.
+Sign up with Builder ID
+Get started
+Step 1
+Activate your profile
+Sign in to Builder Center with your Builder ID or create a new one.
+Step 2
+Get your alias and profile
+Choose your builder alias. Then make your profile sparkle with your photo, bio, links to your social accounts, and more.
+Step 3
+Go anywhere
+Explore resources, connect with builders in the AWS community, and get building!
+Ways to use your Builder ID
+Unique profile, alias, and URL
+When you claim your builder alias, you'll also receive a dedicated profile page, personalized profile URL, profile QR code, and more.
+Claim your alias
+Wishlist
+Submit requests, discuss, and vote for AWS product and feature improvements.
+Go to Wishlist
+Kiro
+Use Kiro agentic AI with IDE and CLI to build beyond prototypes while staying in control. Kiro solves challenging problems, automates tasks like documentation and unit tests, and turns prompts into exactly what you want to build and share with your team.
+Start using Kiro 
+AWS Skill Builder
+Access 600+ free digital courses, learning plans, AWS Certification exam preparation, select gamified learnings, and badges.
+Go to Skill Builder 
+AWS re:Post
+Like the tech industry, Builder ID is always evolving. Stay tuned for more!
+Go to re:Post 
+And more
+Like the tech industry, Builder ID is always evolving. Stay tuned for more!
+FAQs
+What is AWS Builder ID and how is it different than other AWS sign-in credentials, like your AWS account?
+
+AWS Builder ID is your sign-in credential to access tools and resources that enable you to learn, connect, and experiment with AWS outside of the AWS Management Console. It represents you as an individual and complements any AWS accounts you may already own or want to create. Your Builder ID is separate from any other sign-in credentials, including an AWS account or AWS Partner Network account. For more information, visit the AWS Builder ID and other AWS credentials article.
+
+Where do I find my builder alias, QR code, and personalized profile URL?
+
+After you sign in, go to the top navigation and click on your name to expand your profile dropdown menu. Click Manage Profile to view your alias, access your profile QR code, and view your personalized URL.
+
+About
+FAQs
+Support
+AWS Builder Terms
+Accessibility 
+Privacy 
+Site Terms 
+Your Privacy Choices
+Cookie preferences
+© 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved.
