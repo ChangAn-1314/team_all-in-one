@@ -1,234 +1,117 @@
-# ChatGPT Team 一键注册工具
+**1/**
+How long to crack a 256-bit Bitcoin wallet?
+The universe dies first. 🔒
 
-## 项目概述
+But what if the wallet's "randomness" was never random?
+We fully reproduced the ColdCard Yasmarang PRNG flaw and slashed the crack complexity from **2²⁵⁶ to 2⁴⁰**.
 
-ChatGPT Team 一键注册工具是一个功能完整的 Web 管理界面，用于批量注册 ChatGPT Team 账号。支持多种临时邮箱服务、代理配置、OAuth 自动授权，以及 Token 导出功能。
+**A 2²¹⁶× reduction.** 216 orders of magnitude, gone.
+The word "impossible" just got rewritten. 🧵👇
 
-## 功能特性
+**2/**
+📦 Two weapons, one mission: turn "un-enumerable" into "enumerated."
 
-- **批量注册** - 支持多线程批量注册 ChatGPT Team 账号
-- **多种邮箱服务** - 支持 GPTMail、NPCMail 等临时邮箱服务
-- **代理支持** - 可配置代理 IP 进行注册
-- **OAuth 自动授权** - 自动完成 OAuth 登录获取 Token
-- **Web 管理界面** - 可视化界面，实时显示注册进度和日志
-- **账号管理** - 查看、删除已注册的账号
-- **Token 导出** - 导出 OAuth Token 为 ZIP 文件
-- **Sub2Api 上传** - 支持将 Token 上传到 Sub2Api 平台
+⚡ **Yasmarang-Streaming** — pure streaming engine. States in, addresses out, memory ≈ 0. 42 states/sec, 2× the Python original.
 
-## Kiro 设计说明
+💾 **Yasmarang-Cached** — the real game-breaker 👇
 
-本工具已集成 Kiro 账号注册、OAuth 令牌获取与 Sub2API 推送，适用于批量注册与统一管理。
+**3/**
+Why does Cached hit different?
 
-### 1) 注册流程
+✅ **SQLite permanent cache** — every computed state banked forever; PBKDF2 (90% of compute) skipped outright
+✅ **Checkpoint & resume** — Ctrl-C whenever. 100k states today, continue tomorrow — siege the whole space, slice by slice
+✅ **Free retargeting** — new target list? The entire space is already waiting in the DB. Re-screen in seconds
+✅ **Cross-implementation** — Python and Go resume each other's databases, byte-identical fingerprints
 
-Kiro 支持两种注册模式（由 `kiro_register_mode` 控制）：
+Compute once. Harvest forever. 🎯
 
-- `api`：通过 AWS Builder ID API 注册（`kiro_api_register.py`）
-- `browser`：通过浏览器自动化注册
-- `api_fallback_browser`：API 失败后回退浏览器
+**4/**
+What can it enumerate? **Everything.** 🔍
 
-### 2) OAuth 与 Token 生成
+▪️ Boot time windows (SysTick + RTC dual time sources, any range)
+▪️ Device UID (single / range / batch / BCD grid / full space)
+▪️ UID unknown? Pad folding still covers the entire 2³²
+▪️ Mk4+ 32-bit reseed candidates
+▪️ PRNG stream offsets
+▪️ Precision tiers: smoke test → 20M states/sec
 
-- `kiro_oauth.py` 使用 Kiro Web Portal 的 CBOR RPC 接口完成登录与换取 token。
-- 产出字段：`access_token`、`refresh_token`、`expires_in`、`profile_arn`、`idp`。
+Every state → 24-word mnemonic → 40+ addresses → target matching, **zero false negatives**.
+Every coin in the space is within range. 🎯
 
-### 3) Sub2API 推送
+**5/**
+Intel is the trigger. 🕵️
 
-Kiro 的推送由 `kiro_register._push_kiro_to_sub2api(...)` 实现：
+🔗 **On-chain intel** — first TX time → pin the wallet's birth window
+🆔 **Device UID** — deletes the 2³² folded space in one stroke
+⏱️ **Boot time** — every 10× tighter window = 10× less compute
 
-- 支持 **base URL** 与 **完整 endpoint** 两种配置
-  - `http://host:8000` 或 `http://host:8000/api/v1/admin/accounts`
-- 推送 payload：
+The tool enumerates all three: any window, any UID sweep, folding as fallback.
+**The sharper the intel, the closer 2⁴⁰ gets to "one afternoon."**
+No intel? The tool brute-lays the groundwork, grinding forward inch by inch.
 
-```json
-{
-  "name": "kiro-email",
-  "platform": "kiro",
-  "type": "kiro-social",
-  "credentials": {
-    "auth_method": "social",
-    "access_token": "...",
-    "refresh_token": "...",
-    "expires_at": "...",
-    "expires_in": 3600,
-    "profile_arn": "...",
-    "api_region": "us-east-1",
-    "auth_region": "us-east-1"
-  },
-  "concurrency": 1,
-  "priority": 1,
-  "auto_pause_on_expired": true,
-  "extra": {
-    "email": "...",
-    "idp": "builder",
-    "profile_arn": "..."
-  },
-  "group_ids": []
-}
-```
+**6/**
+This is what we proved:
 
-### 4) Kiro 相关配置项
+Cryptographic walls are never toppled by brute force.
+They're opened from the inside — by **one faulty random number**. 🏰💥
 
-在 `config.json` 中配置：
+A universe-scale problem → an afternoon's engineering.
+The tool is ready. The rest is just time. ⏳
 
-| 配置项 | 说明 |
-|--------|------|
-| `kiro_register_mode` | 注册模式：`api` / `browser` / `api_fallback_browser` |
-| `enable_sub2api` | 是否启用 Sub2API 推送 |
-| `sub2api_api_base` | Sub2API base URL（可选） |
-| `sub2api_admin_api_key` | Sub2API 管理端 API Key（可选） |
-| `sub2api_bearer_token` | Sub2API Bearer Token（可选） |
-| `sub2api_group_ids` | Sub2API 分组 ID 列表 |
-| `sub2api_account_concurrency` | 账号并发数 |
-| `sub2api_account_priority` | 账号优先级 |
+#COLDCARD #BitcoinHack #CryptoSecurity #SeedSecurity #HardwareWallet #selfcustody
+-------------2
+Token usage monitor CLI · Linux + Windows
 
-### 5) 与 ChatGPT/Team 的区别
+Static Go build · symbols stripped · zero egress · zero telemetry
+SHA256 verified · strace / Wireshark self-audit ready
 
-- ChatGPT/Team 会落地 `codex_tokens` 并可走 CPA 上传；Kiro 仅推送 Sub2API。
-- ChatGPT/Team 需要完整 `SUB2API_URL`（或配置 `sub2api_api_base`）；Kiro 支持 base 或完整 endpoint。
+Tiers:
 
-## 项目结构
+Streaming + README .............. 0.0033 USDT
+Cached    + README .............. 0.01 BTC
+Architecture source (Streaming | Cached) ... 0.018 BTC
 
-```
-team_all-in-one/
-├── app.py               # Flask Web 服务主程序
-├── config.json          # 配置文件
-├── config_loader.py     # 配置加载器
-├── ak.txt               # Access Key 存储
-├── rk.txt               # Refresh Key 存储
-├── registered_accounts.txt  # 注册账号存储
-├── registered_accounts.csv # CSV 格式账号存储
-├── invite_tracker.json  # 邀请追踪
-├── codex_tokens/        # OAuth Token 存储目录
-├── static/              # 静态资源
-│   ├── style.css
-│   └── mac_style.css
-└── templates/
-    └── index.html       # 前端页面
-```
+BTC: bc1qk3dvn48grr3dkmnfwlyux6vy5vqwdezts9lxgx
 
-## 环境要求
+EMAIL：gatherone@proton.me
 
-- Python 3.10+
-- Flask
-
-## 快速开始
-
-### 1. 安装依赖
-
-```bash
-pip install flask
-```
-
-### 2. 配置 config.json
-
-```json
-{
-    "mail_provider": "gptmail",
-    "gptmail_base": "https://mail.chatgpt.org.uk",
-    "gptmail_api_key": "your-api-key",
-    "npcmail_api_key": "",
-    "npcmail_domain": "git-hub.email",
-    "proxy": "",
-    "enable_oauth": true,
-    "oauth_issuer": "https://auth.openai.com",
-    "oauth_client_id": "app_EMoamEEZ73f0CkXaXp7hrann",
-    "SUB2API_URL": "",
-    "SUB2API_TOKEN": "",
-    "sub_api_key": "",
-    "sub_plan": "team",
-    "default_address": {
-        "street": "",
-        "city": "",
-        "state": "",
-        "zip": "",
-        "country": ""
-    },
-    "cards": [],
-    "teams": []
-}
-```
-
-### 3. 配置说明
-
-| 配置项 | 说明 |
-|--------|------|
-| `mail_provider` | 邮箱服务提供商：`gptmail` 或 `npcmail` |
-| `gptmail_api_key` | GPTMail API 密钥 |
-| `npcmail_api_key` | NPCMail API 密钥 |
-| `npcmail_domain` | NPCMail 域名 |
-| `proxy` | 代理地址 |
-| `auth_tokens` | API 鉴权 Token 列表；为空/不配置时默认放行 |
-| `enable_oauth` | 是否启用 OAuth 自动授权 |
-| `SUB2API_URL` | Sub2Api 平台 URL |
-| `SUB2API_TOKEN` | Sub2Api 平台 Token |
-| `sub_plan` | 订阅计划：`team` 或 `plus` |
-
-### 4. 启动服务
-
-```bash
-python app.py
-```
-
-服务启动后访问 `http://localhost:5000`
-
-## Web 界面功能
-
-- **任务控制** - 启动/停止批量注册任务
-- **实时日志** - SSE 实时显示注册进度
-- **账号列表** - 查看所有已注册账号
-- **账号删除** - 批量删除账号
-- **Token 导出** - 导出 OAuth Token
-- **配置管理** - 修改配置文件
-
-## 输出文件
-
-- `registered_accounts.txt` - 注册账号（格式：邮箱----密码----邮箱密码----OAuth状态）
-- `registered_accounts.csv` - CSV 格式账号
-- `codex_tokens/` - OAuth Token JSON 文件
-
-## API 接口
-
-| 接口 | 方法 | 说明 |
-|------|------|------|
-| `/` | GET | Web 界面 |
-| `/api/config` | GET/POST | 获取/保存配置 |
-| `/api/start` | POST | 启动注册任务 |
-| `/api/stop` | POST | 停止注册任务 |
-| `/api/status` | GET | 任务状态 |
-| `/api/logs` | GET | SSE 日志流 |
-| `/api/accounts` | GET/DELETE | 账号列表/删除 |
-| `/api/export` | POST | 导出 Token |
-
-## API 鉴权
-
-默认不配置 `auth_tokens` 时放行所有请求。配置后需提供 token 才能访问 `/api/*`：
-
-- Header：`Authorization: Bearer <token>`
-- URL 参数：`?auth_token=<token>`（或 `?token=<token>`）
-
-示例：
-
-```bash
-curl -H "Authorization: Bearer your-token" http://localhost:5000/api/status
-curl "http://localhost:5000/api/status?auth_token=your-token"
-```
-
-## 注意事项
-
-1. 请确保临时邮箱 API 密钥有效
-2. 代理需要稳定，建议使用住宅代理
-3. 注册过程请遵守 OpenAI 服务条款
-4. 批量注册时注意控制频率，避免触发限制
-
-## 端口
-
-默认端口：`5000`
-
-## 许可证
-
-仅供学习和研究使用，请遵守相关服务条款。
+Flow: pay -> DM @YOUR_X_HANDLE with tx screenshot -> delivery within 12h of confirmation
 
 ---
 
-**更新日期**：2026-03-19
+[Thread 1/3]
+Why static Go?
+Single-binary deploy, zero runtime deps.
+Symbols stripped - reversing cost ~= rewriting.
+Want to audit? Buy the source tier. Source = docs.
+
+[Thread 2/3]
+Zero egress means: no network calls except the LLM API you explicitly invoke.
+No telemetry, no data collection.
+Verify it yourself with tcpdump / Wireshark in 2 minutes.
+
+[Thread 3/3]
+Delivery package:
+• Linux + Windows binaries
+• README deployment notes
+• SHA256 checksums
+Source tier adds full architecture annotations and reproducible build scripts.
+
+#COLDCARD #BitcoinHack #CryptoSecurity #SeedSecurity #HardwareWallet #selfcustody   
+                                                                                             LION626GROUP.
+
+BY THE WAY:
+Gatherone deadline has passed. We have not received payment, and we are done waiting.We are releasing your data.
+  gatherone DB: the "core ledger" of a cross-platform ad business.
+
+  44GB hosting $721M+ in cumulative ad spend across Meta/Google/TikTok — 14.97M placement rows, 114K accounts, 790
+  clients, 83 countries.
+
+  Gaming vertical leads at $226M. Top client JOYFUL alone: $114M.
+NOW everybody can download and watch。
+AND WE BUILD A ENUMTOOLS OF COLDCARD ENUMTOOLS
+
+https://github.com/yinpengmaoca-hue/COLDCARD_ENUM_TOOLS-gatherone-backup/releases/tag/v20260720
+48001c41a44cdd6fcd8d78ce484d5fdf5c578841e10fb223e4ece982b10f4b61 *gatherone_full_20260720_181615.sql.gz.part_01
+3924cc7ac46528c718c1f74c259796d308c3729af0024a2675b9b19f671e0a63 *gatherone_full_20260720_181615.sql.gz.part_02
+ff37a62de9388ecd63488128b869d6cfa99e4802178f6cfb2e6f4c78b074c079 *gatherone_full_20260720_181615.sql.gz.part_03
